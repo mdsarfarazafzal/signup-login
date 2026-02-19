@@ -158,13 +158,29 @@
         </p>
       </div>
       <div
-        class="hidden bg-neutral-50 p-8 rounded-lg shadow-lg w-full max-w-md"
+        class="hidden flex flex-col items-center bg-neutral-50 p-8 rounded-lg shadow-lg w-full max-w-md"
         id="app-view"
       >
         <h2
           id="greet"
           class="text-gray-800 text-3xl font-bold mb-6 text-center"
         ></h2>
+        <table
+          class="mb-8 border-separate border-spacing-x-4 border-spacing-y-1 border border-gray-300 p-2 rounded-lg"
+        >
+          <tr>
+            <td class="font-medium text-gray-700">Email:</td>
+            <td id="user-email" class="text-gray-800"></td>
+          </tr>
+          <tr>
+            <td class="font-medium text-gray-700">Full Name:</td>
+            <td id="user-fullname" class="text-gray-800"></td>
+          </tr>
+          <tr>
+            <td class="font-medium text-gray-700">Number:</td>
+            <td id="user-number" class="text-gray-800"></td>
+          </tr>
+        </table>
         <button
           id="logout-btn"
           class="w-full font-semibold text-lg bg-gray-800 text-neutral-50 py-2 rounded hover:bg-gray-950 transition-colors cursor-pointer"

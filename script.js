@@ -11,6 +11,10 @@ const registerBtn = document.querySelector("#register-btn");
 const API_BASE_URL = "https://restaurant-backend-3jsp.onrender.com/api/v1";
 let user = JSON.parse(localStorage.getItem("currentUser")) || null;
 let isLoggedIn = user !== null;
+const userEmail = document.querySelector("#user-email");
+const userPhone = document.querySelector("#user-number");
+const userName = document.querySelector("#user-fullname");
+const greet = document.querySelector("#greet");
 
 toggleToRegister.addEventListener("click", () => {
   loginView.classList.add("hidden");
@@ -24,8 +28,8 @@ toggleToLogin.addEventListener("click", () => {
 
 registerForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  registerBtn.disabled = true;
   registerBtn.innerText = "Registering...";
+  registerBtn.style.pointerEvents = "none";
   const fullname = document.querySelector("#full-name").value.trim();
   const email = document.querySelector("#reg-email").value.trim().toLowerCase();
   const password = document.querySelector("#reg-password").value.trim();
@@ -47,7 +51,7 @@ registerForm.addEventListener("submit", async (e) => {
     });
     const result = await response.json();
     if (result.success) {
-      registerBtn.disabled = false;
+      registerBtn.style.pointerEvents = "auto";
       registerBtn.innerText = "Register";
       document.querySelector("#full-name").value = "";
       document.querySelector("#reg-email").value = "";
@@ -57,12 +61,12 @@ registerForm.addEventListener("submit", async (e) => {
       console.table(result.data);
       auth();
     } else {
-      registerBtn.disabled = false;
+      registerBtn.style.pointerEvents = "auto";
       registerBtn.innerText = "Register";
       errorMsg.innerText = result.message || "Registration failed.";
     }
   } catch (error) {
-    registerBtn.disabled = false;
+    registerBtn.style.pointerEvents = "auto";
     registerBtn.innerText = "Register";
     errorMsg.innerText = "Error: Backend server is not reachable.";
     console.error("Registration Error:", error);
@@ -71,7 +75,7 @@ registerForm.addEventListener("submit", async (e) => {
 
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  loginBtn.disabled = true;
+  loginBtn.style.pointerEvents = "none";
   loginBtn.innerText = "Logging in...";
   const email = document.querySelector("#log-email").value.trim().toLowerCase();
   const password = document.querySelector("#log-password").value.trim();
@@ -96,17 +100,21 @@ loginForm.addEventListener("submit", async (e) => {
       localStorage.setItem("currentUser", JSON.stringify(result.data.user));
       console.log(result.message);
       console.table(result.data.user);
+      console.log("Access Token:", result.data.accessToken);
+      console.log("Refresh Token:", result.data.refreshToken);
+      localStorage.setItem("accessToken", result.data.accessToken);
+      localStorage.setItem("refreshToken", result.data.refreshToken);
       isLoggedIn = true;
-      loginBtn.disabled = false;
       loginBtn.innerText = "Login";
+      loginBtn.style.pointerEvents = "auto";
       auth();
     } else {
-      loginBtn.disabled = false;
+      loginBtn.style.pointerEvents = "auto";
       loginBtn.innerText = "Login";
       errorMsg.innerText = result.message || "Invalid credentials.";
     }
   } catch (error) {
-    loginBtn.disabled = false;
+    loginBtn.style.pointerEvents = "auto";
     loginBtn.innerText = "Login";
     errorMsg.innerText = "Error: Backend server is not reachable.";
     console.error("Login Error:", error);
@@ -118,8 +126,10 @@ function auth() {
     loginView.classList.add("hidden");
     registerView.classList.add("hidden");
     appView.classList.remove("hidden");
-    document.querySelector("#greet").innerText =
-      `Welcome back, ${user.fullname}`;
+    userEmail.innerText = user.email;
+    userPhone.innerText = user.phoneNumber;
+    userName.innerText = user.fullname;
+    greet.innerText = `Welcome back, ${user.fullname.split(" ")[0]}!`;
   } else {
     loginView.classList.remove("hidden");
     registerView.classList.add("hidden");
@@ -129,6 +139,8 @@ function auth() {
 
 logOutBtn.addEventListener("click", () => {
   localStorage.removeItem("currentUser");
+  localStorage.removeItem("accessToken");
+  localStorage.removeItem("refreshToken");
   isLoggedIn = false;
   auth();
 });
